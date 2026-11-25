@@ -41,3 +41,27 @@ def get_json(endpoint: str, params: dict, action: str, details: str) -> dict | N
 
 def get_game_details(game_id: int) -> dict | None:
     return get_json(f"/games/{game_id}", {}, "DETAILS", f"game_id={game_id}")
+
+
+def search_games(query: str, page_size: int = 5) -> list[dict] | None:
+    data = get_json(
+        "/games",
+        {"search": query, "page_size": page_size},
+        "SEARCH",
+        f"page_size={page_size}",
+    )
+    if data is None:
+        return None
+    return data["results"] if isinstance(data.get("results"), list) else None
+
+
+def get_popular_games(page_size: int = 5) -> list[dict] | None:
+    data = get_json(
+        "/games",
+        {"ordering": "-added", "page_size": page_size},
+        "POPULAR",
+        f"page_size={page_size}",
+    )
+    if data is None:
+        return None
+    return data["results"] if isinstance(data.get("results"), list) else None

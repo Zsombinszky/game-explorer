@@ -1,4 +1,4 @@
-from api_client import get_game_details
+from api_client import get_game_details, get_popular_games, search_games
 
 
 def read_game_id() -> int | None:
@@ -30,10 +30,34 @@ def show_game_details() -> None:
     print("Data source: https://rawg.io/")
 
 
+def show_games(games: list[dict] | None) -> None:
+    if games is None:
+        print("Could not retrieve games.")
+        return
+    if not games:
+        print("No games found.")
+        return
+    for index, game in enumerate(games, start=1):
+        print(f"{index}. {game['name']} (ID: {game['id']})")
+        print(f"    Released: {game.get('released') or 'Unknown'}")
+        print(f"    Rating: {game.get('rating')}")
+    print("Data source: https://rawg.io/")
+
+
+def handle_search() -> None:
+    query = input("Search: ").strip()
+    if not query:
+        print("Enter a search term")
+        return
+    show_games(search_games(query))
+
+
 def show_menu() -> None:
     print("\n=== GAME EXPLORER ===")
-    print("1. Show game details")
-    print("2. Exit")
+    print("1. Search games")
+    print("2. Show popular games")
+    print("3. Show game details")
+    print("4. Exit")
 
 
 def main() -> None:
@@ -41,8 +65,12 @@ def main() -> None:
         show_menu()
         choice = input("Choose an option: ").strip()
         if choice == "1":
-            show_game_details()
+            handle_search()
         elif choice == "2":
+            show_games(get_popular_games())
+        elif choice == "3":
+            show_game_details()
+        elif choice == "4":
             break
         else:
             print("Invalid option.")
