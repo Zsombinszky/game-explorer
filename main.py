@@ -6,6 +6,7 @@ from favorites import (
     load_favorites,
     save_favorites,
 )
+from request_log import show_request_history
 
 
 def read_game_id() -> int | None:
@@ -90,7 +91,8 @@ def show_menu() -> None:
     print("3. Show game details")
     print("4. Add game to favorites")
     print("5. Show favorites")
-    print("6. Exit")
+    print("6. Show request history")
+    print("7. Exit")
 
 
 def main() -> None:
@@ -108,6 +110,8 @@ def main() -> None:
         elif choice == "5":
             handle_show_favorites()
         elif choice == "6":
+            show_request_history()
+        elif choice == "7":
             break
         else:
             print("Invalid option.")

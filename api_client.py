@@ -4,6 +4,8 @@ from pathlib import Path
 import requests
 from dotenv import load_dotenv
 
+from request_log import log_request
+
 BASE_URL = "https://api.rawg.io/api"
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
@@ -36,6 +38,11 @@ def get_json(endpoint: str, params: dict, action: str, details: str) -> dict | N
         print("Invalid API response")
     except requests.exceptions.RequestException:
         print("Could not connect to RAWG")
+    finally:
+        try:
+            log_request(action, details.replace(api_key, "[REDACTED]"), status)
+        except OSError:
+            print("Warning: could not write request log.")
     return None
 
 
