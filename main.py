@@ -1,4 +1,11 @@
 from api_client import get_game_details
+from favorites import (
+    FAVORITES_FILE,
+    add_favorite,
+    find_favorite,
+    load_favorites,
+    save_favorites,
+)
 
 
 def read_game_id() -> int | None:
@@ -30,10 +37,50 @@ def show_game_details() -> None:
     print("Data source: https://rawg.io/")
 
 
+def show_games(games: list[dict] | None) -> None:
+    if games is None:
+        print("Could not retrieve games.")
+        return
+    if not games:
+        print("No games found.")
+        return
+    for index, game in enumerate(games, start=1):
+        print(f"{index}. {game['name']} (ID: {game['id']})")
+        print(f"   Released: {game.get('released') or 'Unknown'}")
+        print(f"   Rating: {game.get('rating')}")
+    print("Data source: https://rawg.io/")
+
+
+def handle_add_favorite() -> None:
+    game_id = read_game_id()
+    if game_id is None:
+        return
+    try:
+        favorites = load_favorites()
+        if find_favorite(favorites, game_id) is not None:
+            print("Game is already in favoreites.")
+            return
+        game = get_game_details(game_id)
+        if game is not None and add_favorite(favorites, game):
+            save_favorites(FAVORITES_FILE, favorites)
+            print("GAme added to favorites.")
+    except (OSError, ValueError, KeyError):
+        print("Could not load or save favorites. Check the JSON file.")
+
+
+def handle_show_favorites() -> None:
+    try:
+        show_games(load_favorites())
+    except (OSError, ValueError, KeyError):
+        print("Could not read favoreites. Check the JSON file.")
+
+
 def show_menu() -> None:
     print("\n=== GAME EXPLORER ===")
-    print("1. Show game details")
-    print("2. Exit")
+    print("1. Add game to favorites")
+    print("2. Show favorites")
+    print("3. Show game details")
+    print("4. Exit")
 
 
 def main() -> None:
@@ -41,8 +88,12 @@ def main() -> None:
         show_menu()
         choice = input("Choose an option: ").strip()
         if choice == "1":
-            show_game_details()
+            handle_add_favorite()
         elif choice == "2":
+            handle_show_favorites()
+        elif choice == "3":
+            show_game_details()
+        elif choice == "4":
             break
         else:
             print("Invalid option.")
